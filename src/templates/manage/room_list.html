@@ -5,14 +5,14 @@
 
 {% block content %}
 <div class="row">
-  <div class="col-lg-3 col-6">
+  <div class="col-lg col-md-4 col-6">
     <div class="small-box bg-primary">
       <div class="inner"><h3>{{ summary.total }}</h3><p>房间总数</p></div>
       <div class="icon"><i class="fas fa-door-open"></i></div>
     </div>
   </div>
   {% for item in summary.by_status %}
-  <div class="col-lg-3 col-6">
+  <div class="col-lg col-md-4 col-6">
     <div class="small-box {% if item.value == 'available' %}bg-success{% elif item.value == 'cleaning' %}bg-info{% elif item.value == 'maintenance' %}bg-warning{% else %}bg-secondary{% endif %}">
       <div class="inner"><h3>{{ item.count }}</h3><p>{{ item.label }}</p></div>
       <div class="icon"><i class="fas fa-bed"></i></div>

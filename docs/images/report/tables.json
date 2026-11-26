@@ -1,0 +1,808 @@
+{
+  "tables": [
+    {
+      "name": "app_user",
+      "title": "账号表",
+      "rows": [
+        [
+          "id",
+          "bigserial",
+          "主键，非空",
+          "自增主键（系统内部编号）"
+        ],
+        [
+          "username",
+          "varchar(50)",
+          "UNIQUE，非空",
+          "登录名，全局唯一"
+        ],
+        [
+          "password",
+          "varchar(128)",
+          "非空",
+          "Django PBKDF2 密码哈希（不存明文）"
+        ],
+        [
+          "display_name",
+          "varchar(50)",
+          "非空",
+          "显示姓名"
+        ],
+        [
+          "role",
+          "varchar(20)",
+          "CHECK (role IN ('customer', 'receptionist', 'admin'))，非空，默认 'customer'",
+          "角色：customer 客户 / receptionist 前台 / admin 管理员"
+        ],
+        [
+          "phone",
+          "varchar(20)",
+          "—",
+          "联系电话"
+        ],
+        [
+          "email",
+          "varchar(120)",
+          "—",
+          "电子邮箱（登录名，可空）"
+        ],
+        [
+          "is_active",
+          "boolean",
+          "非空，默认 true",
+          "是否可登录；停用账号不删除，保留历史外键"
+        ],
+        [
+          "last_login",
+          "timestamptz",
+          "—",
+          "最近登录时间"
+        ],
+        [
+          "created_at",
+          "timestamptz",
+          "非空，默认 now()",
+          "创建时间"
+        ],
+        [
+          "updated_at",
+          "timestamptz",
+          "非空，默认 now()",
+          "最后更新时间"
+        ]
+      ]
+    },
+    {
+      "name": "customer",
+      "title": "客户表",
+      "rows": [
+        [
+          "id",
+          "bigserial",
+          "主键，非空",
+          "自增主键（系统内部编号）"
+        ],
+        [
+          "user_id",
+          "bigint",
+          "外键→app_user.id（ON DELETE SET NULL），UNIQUE",
+          "关联登录账号；散客为空"
+        ],
+        [
+          "name",
+          "varchar(50)",
+          "非空",
+          "客户姓名"
+        ],
+        [
+          "phone",
+          "varchar(20)",
+          "UNIQUE，非空",
+          "手机号，唯一，用于前台按手机号检索预订"
+        ],
+        [
+          "id_card",
+          "varchar(18)",
+          "UNIQUE，CHECK (id_card IS NULL OR char_length(id_card) IN (15, 18))",
+          "身份证号（15 或 18 位），唯一"
+        ],
+        [
+          "email",
+          "varchar(120)",
+          "—",
+          "电子邮箱（登录名，可空）"
+        ],
+        [
+          "remark",
+          "varchar(200)",
+          "—",
+          "备注"
+        ],
+        [
+          "created_at",
+          "timestamptz",
+          "非空，默认 now()",
+          "记录创建时间"
+        ],
+        [
+          "updated_at",
+          "timestamptz",
+          "非空，默认 now()",
+          "记录最后更新时间"
+        ]
+      ]
+    },
+    {
+      "name": "room_type",
+      "title": "房型表",
+      "rows": [
+        [
+          "id",
+          "bigserial",
+          "主键，非空",
+          "自增主键（系统内部编号）"
+        ],
+        [
+          "name",
+          "varchar(50)",
+          "UNIQUE，非空",
+          "房型名称，唯一（如“高级大床房”）"
+        ],
+        [
+          "bed_type",
+          "varchar(20)",
+          "CHECK (bed_type IN ('single', 'double', 'twin', 'king', 'family', 'suite'))，非空",
+          "床型：single 单人 / double 双人 / twin 双床 / king 大床 / family 家庭 / suite 套房"
+        ],
+        [
+          "area",
+          "numeric(5,1)",
+          "CHECK (area IS NULL OR area > 0)",
+          "建筑面积（㎡）"
+        ],
+        [
+          "capacity",
+          "smallint",
+          "CHECK (capacity BETWEEN 1 AND 8)，非空",
+          "可容纳人数，1–8"
+        ],
+        [
+          "base_price",
+          "numeric(10,2)",
+          "CHECK (base_price >= 0)，非空",
+          "标准价（元/晚），无区间定价方案时使用"
+        ],
+        [
+          "description",
+          "varchar(200)",
+          "—",
+          "房型描述（可空）"
+        ],
+        [
+          "is_active",
+          "boolean",
+          "非空，默认 true",
+          "是否在售；停用后不出现在可用房查询"
+        ],
+        [
+          "created_at",
+          "timestamptz",
+          "非空，默认 now()",
+          "记录创建时间"
+        ],
+        [
+          "updated_at",
+          "timestamptz",
+          "非空，默认 now()",
+          "记录最后更新时间"
+        ]
+      ]
+    },
+    {
+      "name": "room",
+      "title": "房间表",
+      "rows": [
+        [
+          "id",
+          "bigserial",
+          "主键，非空",
+          "自增主键（系统内部编号）"
+        ],
+        [
+          "room_type_id",
+          "bigint",
+          "外键→room_type.id（ON DELETE RESTRICT），非空",
+          "所属房型"
+        ],
+        [
+          "room_no",
+          "varchar(10)",
+          "UNIQUE，非空",
+          "房号，唯一（如 801）"
+        ],
+        [
+          "floor",
+          "smallint",
+          "CHECK (floor BETWEEN -2 AND 99)，非空",
+          "楼层（地下为负）"
+        ],
+        [
+          "orientation",
+          "varchar(10)",
+          "CHECK (orientation IS NULL OR orientation IN ('north', 'south', 'east', 'west'))",
+          "朝向：north/south/east/west"
+        ],
+        [
+          "status",
+          "varchar(20)",
+          "CHECK (status IN ('available', 'cleaning', 'maintenance', 'disabled'))，非空，默认 'available'",
+          "房间当前运行状态：正常/清洁中/维修中/停用（available/cleaning/maintenance/disabled）；已预订与入住中由订单与入住记录推导，不存本字段"
+        ],
+        [
+          "remark",
+          "varchar(200)",
+          "—",
+          "备注"
+        ],
+        [
+          "created_at",
+          "timestamptz",
+          "非空，默认 now()",
+          "记录创建时间"
+        ],
+        [
+          "updated_at",
+          "timestamptz",
+          "非空，默认 now()",
+          "记录最后更新时间"
+        ]
+      ]
+    },
+    {
+      "name": "room_block",
+      "title": "维修停用区间表",
+      "rows": [
+        [
+          "id",
+          "bigserial",
+          "主键，非空",
+          "主键"
+        ],
+        [
+          "room_id",
+          "bigint",
+          "外键→room.id（ON DELETE CASCADE），非空",
+          "房间；房间删除时级联删除其封禁区间"
+        ],
+        [
+          "start_date",
+          "date",
+          "CHECK (end_date > start_date)，非空",
+          "封禁开始日（含）"
+        ],
+        [
+          "end_date",
+          "date",
+          "非空",
+          "封禁结束日（不含）：半开区间，end_date 当天恢复可售"
+        ],
+        [
+          "block_type",
+          "varchar(20)",
+          "CHECK (block_type IN ('maintenance', 'disabled'))，非空",
+          "类型：maintenance 维修中 / disabled 停用"
+        ],
+        [
+          "reason",
+          "varchar(200)",
+          "—",
+          "封禁原因（如“空调检修”）"
+        ],
+        [
+          "created_by",
+          "bigint",
+          "外键→app_user.id（ON DELETE SET NULL）",
+          "登记人（前台/管理员）；账号删除后置空"
+        ],
+        [
+          "created_at",
+          "timestamptz",
+          "非空，默认 now()",
+          "登记时间"
+        ],
+        [
+          "during",
+          "daterange",
+          "生成列，EXCLUDE ex_room_block_overlap (room_id WITH =, during WITH &&)",
+          "封禁区间（生成列）：daterange(start_date, end_date, '[)')，半开区间"
+        ]
+      ]
+    },
+    {
+      "name": "rate_plan",
+      "title": "价格方案表",
+      "rows": [
+        [
+          "id",
+          "bigserial",
+          "主键，非空",
+          "自增主键（系统内部编号）"
+        ],
+        [
+          "room_type_id",
+          "bigint",
+          "外键→room_type.id（ON DELETE CASCADE），非空",
+          "所属房型"
+        ],
+        [
+          "name",
+          "varchar(50)",
+          "—",
+          "方案名称（如“国庆加价”）"
+        ],
+        [
+          "price",
+          "numeric(10,2)",
+          "CHECK (price >= 0)，非空",
+          "该区间每晚价格（元）"
+        ],
+        [
+          "valid_from",
+          "date",
+          "CHECK (valid_to >= valid_from)，非空",
+          "生效起始日（含）"
+        ],
+        [
+          "valid_to",
+          "date",
+          "非空",
+          "生效截止日（含）"
+        ],
+        [
+          "created_at",
+          "timestamptz",
+          "非空，默认 now()",
+          "记录创建时间"
+        ],
+        [
+          "updated_at",
+          "timestamptz",
+          "非空，默认 now()",
+          "记录最后更新时间"
+        ],
+        [
+          "valid_during",
+          "daterange",
+          "生成列，EXCLUDE ex_rate_plan_no_overlap (room_type_id WITH =, valid_during WITH &&)",
+          "生效区间（生成列）：daterange(valid_from, valid_to, '[]')，闭区间"
+        ]
+      ]
+    },
+    {
+      "name": "reservation",
+      "title": "预订表",
+      "rows": [
+        [
+          "id",
+          "bigserial",
+          "主键，非空",
+          "自增主键（系统内部编号）"
+        ],
+        [
+          "reservation_no",
+          "varchar(20)",
+          "UNIQUE，非空",
+          "预订号（业务编号，唯一，如 R20261203001）"
+        ],
+        [
+          "customer_id",
+          "bigint",
+          "外键→customer.id（ON DELETE RESTRICT），非空，部分唯一索引 uq_reservation_active_customer (customer_id, room_id, check_in_date, check_out_date) WHERE status IN ('pending', 'confirmed', 'checked_in')",
+          "预订客户"
+        ],
+        [
+          "room_id",
+          "bigint",
+          "外键→room.id（ON DELETE RESTRICT），非空",
+          "预订房间"
+        ],
+        [
+          "check_in_date",
+          "date",
+          "CHECK (check_out_date > check_in_date)，非空",
+          "入住日期（含）"
+        ],
+        [
+          "check_out_date",
+          "date",
+          "非空",
+          "离店日期（不含）：半开区间 [check_in, check_out)"
+        ],
+        [
+          "guest_count",
+          "smallint",
+          "CHECK (guest_count > 0)，非空，默认 1",
+          "入住人数"
+        ],
+        [
+          "price_per_night",
+          "numeric(10,2)",
+          "CHECK (price_per_night >= 0 AND total_amount >= 0)，非空",
+          "平均成交单价快照 = total_amount ÷ 晚数，由触发器维护"
+        ],
+        [
+          "total_amount",
+          "numeric(10,2)",
+          "非空",
+          "订单总金额 = reservation_price 逐日明细之和，由触发器维护"
+        ],
+        [
+          "status",
+          "varchar(20)",
+          "CHECK (status IN ('pending', 'confirmed', 'checked_in', 'checked_out', 'cancelled', 'no_show'))，非空，默认 'pending'",
+          "状态：pending 待确认 / confirmed 已确认 / checked_in 已入住 / checked_out 已退房 / cancelled 已取消 / no_show 未到店"
+        ],
+        [
+          "source",
+          "varchar(20)",
+          "CHECK (source IN ('online', 'phone', 'walk_in'))，非空，默认 'online'",
+          "来源：online 线上 / phone 电话 / walk_in 散客"
+        ],
+        [
+          "remark",
+          "varchar(200)",
+          "—",
+          "备注（自由文本，可空）"
+        ],
+        [
+          "created_at",
+          "timestamptz",
+          "非空，默认 now()",
+          "记录创建时间"
+        ],
+        [
+          "updated_at",
+          "timestamptz",
+          "非空，默认 now()",
+          "记录最后更新时间"
+        ],
+        [
+          "during",
+          "daterange",
+          "生成列，EXCLUDE ex_reservation_room_overlap (room_id WITH =, during WITH &&) WHERE status IN ('pending', 'confirmed', 'checked_in')",
+          "占用区间（生成列）：daterange(check_in_date, check_out_date, '[)')，半开区间"
+        ]
+      ]
+    },
+    {
+      "name": "reservation_price",
+      "title": "逐日成交价格表",
+      "rows": [
+        [
+          "id",
+          "bigserial",
+          "主键，非空",
+          "主键"
+        ],
+        [
+          "reservation_id",
+          "bigint",
+          "外键→reservation.id（ON DELETE CASCADE），UNIQUE (reservation_id, stay_date)，非空",
+          "所属预订；预订删除时级联删除其价格明细"
+        ],
+        [
+          "stay_date",
+          "date",
+          "UNIQUE (reservation_id, stay_date)，非空",
+          "该房晚的日期（入住日含、离店日不含）"
+        ],
+        [
+          "price",
+          "numeric(10,2)",
+          "CHECK (price >= 0)，非空",
+          "该晚成交价（元），固化后不随 rate_plan 调价变化"
+        ],
+        [
+          "created_at",
+          "timestamptz",
+          "非空，默认 now()",
+          "明细生成时间"
+        ]
+      ]
+    },
+    {
+      "name": "check_in_record",
+      "title": "入住结算记录表",
+      "rows": [
+        [
+          "id",
+          "bigserial",
+          "主键，非空",
+          "自增主键（系统内部编号）"
+        ],
+        [
+          "reservation_id",
+          "bigint",
+          "外键→reservation.id（ON DELETE RESTRICT），UNIQUE，非空",
+          "对应预订（唯一）"
+        ],
+        [
+          "guest_name",
+          "varchar(50)",
+          "非空",
+          "实际入住人姓名（可能与预订人不同）"
+        ],
+        [
+          "guest_phone",
+          "varchar(20)",
+          "非空",
+          "实际入住人电话"
+        ],
+        [
+          "guest_id_card",
+          "varchar(18)",
+          "CHECK (guest_id_card IS NULL OR char_length(guest_id_card) IN (15, 18))",
+          "实际入住人身份证号"
+        ],
+        [
+          "check_in_at",
+          "timestamptz",
+          "CHECK (actual_checkout_at IS NULL OR actual_checkout_at >= check_in_at)，非空，默认 now()",
+          "实际入住时间"
+        ],
+        [
+          "actual_checkout_at",
+          "timestamptz",
+          "—",
+          "实际退房时间；为空表示仍在住"
+        ],
+        [
+          "deposit_amount",
+          "numeric(10,2)",
+          "CHECK (deposit_amount >= 0 AND room_charge >= 0 AND service_charge >= 0 AND total_charge >= 0)，非空，默认 0",
+          "收取的押金"
+        ],
+        [
+          "room_charge",
+          "numeric(10,2)",
+          "非空，默认 0",
+          "房费 = 实际入住天数 × 适用房价"
+        ],
+        [
+          "service_charge",
+          "numeric(10,2)",
+          "非空，默认 0",
+          "增值服务费合计"
+        ],
+        [
+          "total_charge",
+          "numeric(10,2)",
+          "非空，默认 0",
+          "应收合计 = 房费 + 服务费（押金抵扣除后差额由 payment 体现）"
+        ],
+        [
+          "remark",
+          "varchar(200)",
+          "—",
+          "备注（自由文本，可空）"
+        ],
+        [
+          "created_at",
+          "timestamptz",
+          "非空，默认 now()",
+          "记录创建时间"
+        ],
+        [
+          "updated_at",
+          "timestamptz",
+          "非空，默认 now()",
+          "记录最后更新时间"
+        ]
+      ]
+    },
+    {
+      "name": "payment",
+      "title": "支付退款流水表",
+      "rows": [
+        [
+          "id",
+          "bigserial",
+          "主键，非空",
+          "自增主键（系统内部编号）"
+        ],
+        [
+          "payment_no",
+          "varchar(20)",
+          "UNIQUE，非空",
+          "流水号，唯一"
+        ],
+        [
+          "check_in_record_id",
+          "bigint",
+          "外键→check_in_record.id（ON DELETE CASCADE），非空",
+          "所属入住记录"
+        ],
+        [
+          "kind",
+          "varchar(20)",
+          "CHECK (kind IN ('deposit', 'room_fee', 'service_fee', 'refund'))，非空",
+          "类型：deposit 押金 / room_fee 房费 / service_fee 服务费 / refund 退款"
+        ],
+        [
+          "method",
+          "varchar(20)",
+          "CHECK (method IN ('cash', 'card', 'wechat', 'alipay'))，非空",
+          "支付方式：cash 现金 / card 刷卡 / wechat 微信 / alipay 支付宝"
+        ],
+        [
+          "amount",
+          "numeric(10,2)",
+          "CHECK (amount >= 0)，非空",
+          "金额（退款也记正数，用 kind 区分方向）"
+        ],
+        [
+          "paid_at",
+          "timestamptz",
+          "非空，默认 now()",
+          "收付时间"
+        ],
+        [
+          "operator_user_id",
+          "bigint",
+          "外键→app_user.id（ON DELETE SET NULL）",
+          "经办人（前台账号）"
+        ],
+        [
+          "remark",
+          "varchar(200)",
+          "—",
+          "备注（自由文本，可空）"
+        ]
+      ]
+    },
+    {
+      "name": "room_status_log",
+      "title": "房态变更日志表",
+      "rows": [
+        [
+          "id",
+          "bigserial",
+          "主键，非空",
+          "自增主键（系统内部编号）"
+        ],
+        [
+          "room_id",
+          "bigint",
+          "外键→room.id（ON DELETE CASCADE），非空",
+          "房间"
+        ],
+        [
+          "from_status",
+          "varchar(20)",
+          "CHECK (from_status IS NULL OR from_status IN ('available', 'cleaning', 'maintenance', 'disabled'))",
+          "变更前房态（首次记录为空）：available/cleaning/maintenance/disabled"
+        ],
+        [
+          "to_status",
+          "varchar(20)",
+          "CHECK (to_status IN ('available', 'cleaning', 'maintenance', 'disabled'))，非空",
+          "变更后房态：available 正常 / cleaning 清洁中 / maintenance 维修中 / disabled 停用"
+        ],
+        [
+          "changed_by",
+          "bigint",
+          "外键→app_user.id（ON DELETE SET NULL）",
+          "操作人（系统自动变更时为空）"
+        ],
+        [
+          "changed_at",
+          "timestamptz",
+          "非空，默认 now()",
+          "状态变更时间"
+        ],
+        [
+          "reason",
+          "varchar(200)",
+          "—",
+          "变更原因"
+        ]
+      ]
+    },
+    {
+      "name": "service_item",
+      "title": "增值服务项目表",
+      "rows": [
+        [
+          "id",
+          "bigserial",
+          "主键，非空",
+          "自增主键（系统内部编号）"
+        ],
+        [
+          "code",
+          "varchar(20)",
+          "UNIQUE，非空",
+          "服务编码，唯一"
+        ],
+        [
+          "name",
+          "varchar(50)",
+          "UNIQUE，非空",
+          "服务名称"
+        ],
+        [
+          "unit",
+          "varchar(10)",
+          "非空，默认 '份'",
+          "计量单位"
+        ],
+        [
+          "price",
+          "numeric(10,2)",
+          "CHECK (price >= 0)，非空",
+          "单价（元）"
+        ],
+        [
+          "is_active",
+          "boolean",
+          "非空，默认 true",
+          "是否在售"
+        ],
+        [
+          "created_at",
+          "timestamptz",
+          "非空，默认 now()",
+          "记录创建时间"
+        ]
+      ]
+    },
+    {
+      "name": "service_order",
+      "title": "增值服务消费明细表",
+      "rows": [
+        [
+          "id",
+          "bigserial",
+          "主键，非空",
+          "自增主键（系统内部编号）"
+        ],
+        [
+          "check_in_record_id",
+          "bigint",
+          "外键→check_in_record.id（ON DELETE CASCADE），非空",
+          "所属入住记录"
+        ],
+        [
+          "service_item_id",
+          "bigint",
+          "外键→service_item.id（ON DELETE RESTRICT），非空",
+          "服务项目"
+        ],
+        [
+          "quantity",
+          "integer",
+          "CHECK (quantity > 0)，非空",
+          "数量"
+        ],
+        [
+          "unit_price",
+          "numeric(10,2)",
+          "CHECK (unit_price >= 0)，非空",
+          "消费时单价快照"
+        ],
+        [
+          "amount",
+          "numeric(10,2)",
+          "生成列",
+          "金额 = 数量 × 单价（生成列）"
+        ],
+        [
+          "ordered_at",
+          "timestamptz",
+          "非空，默认 now()",
+          "消费时间"
+        ]
+      ]
+    }
+  ]
+}

@@ -726,3 +726,8 @@ code {
 .badge-warning { background-color: rgba(169, 118, 28, 0.14) !important; color: #8a5a12 !important; }
 .badge-danger  { background-color: rgba(163, 36, 42, 0.12) !important; color: #a3242a !important; }
 .badge-secondary { background-color: rgba(100, 116, 139, 0.14) !important; color: #4b5563 !important; }
+
+/* 表格里的操作按钮不换行：列窄时「删除」会被拆成两行（房型列表、价格方案表实测） */
+.table td .btn,
+.table th .btn,
+.table td .btn-group { white-space: nowrap; }

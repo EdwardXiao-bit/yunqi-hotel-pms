@@ -76,10 +76,10 @@
             <thead>
               <tr>
                 <th>方案名称</th>
-                <th style="width:130px">生效起</th>
-                <th style="width:130px">生效止</th>
-                <th style="width:110px" class="text-right">价格(元/晚)</th>
-                <th style="width:70px">操作</th>
+                <th style="width:128px">生效起</th>
+                <th style="width:128px">生效止</th>
+                <th style="width:86px" class="text-right">价格(元/晚)</th>
+                <th style="width:76px">操作</th>
               </tr>
             </thead>
             <tbody>
@@ -108,24 +108,24 @@
           <form method="post" class="form-row align-items-end" data-confirm="确认添加这个价格方案？同一房型的生效区间不允许重叠。">
             {% csrf_token %}
             <input type="hidden" name="action" value="add_plan">
-            <div class="form-group col-md-4 mb-0">
+            <div class="form-group col-8 mb-2">
               <label class="small" for="plan_name">方案名称</label>
               <input type="text" class="form-control form-control-sm" id="plan_name" name="plan_name" maxlength="50"
                      placeholder="如：国庆价">
             </div>
-            <div class="form-group col-md-3 mb-0">
+            <div class="form-group col-4 mb-2">
               <label class="small" for="price">价格</label>
               <input type="number" step="0.01" min="0" class="form-control form-control-sm" id="price" name="price" required>
             </div>
-            <div class="form-group col-md-2 mb-0">
+            <div class="form-group col-5 mb-0">
               <label class="small" for="valid_from">生效起</label>
               <input type="date" class="form-control form-control-sm" id="valid_from" name="valid_from" required>
             </div>
-            <div class="form-group col-md-2 mb-0">
+            <div class="form-group col-5 mb-0">
               <label class="small" for="valid_to">生效止</label>
               <input type="date" class="form-control form-control-sm" id="valid_to" name="valid_to" required>
             </div>
-            <div class="form-group col-md-1 mb-0">
+            <div class="form-group col-2 mb-0">
               <button type="submit" class="btn btn-sm btn-info btn-block">添加</button>
             </div>
           </form>

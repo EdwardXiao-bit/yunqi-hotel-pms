@@ -5,7 +5,7 @@
 
 {% block content %}
 <div class="row">
-  <div class="col-lg-7">
+  <div class="col-lg-6">
     <div class="card card-primary card-outline">
       <div class="card-header">
         <h3 class="card-title"><i class="fas fa-sign-in-alt mr-1"></i>按预订办理入住</h3>
@@ -136,7 +136,7 @@
     {% endif %}
   </div>
 
-  <div class="col-lg-5">
+  <div class="col-lg-6">
     <div class="card card-outline card-info">
       <div class="card-header">
         <h3 class="card-title"><i class="fas fa-bed mr-1"></i>在住客人（{{ in_house|length }}）</h3>
@@ -145,12 +145,12 @@
       <div class="card-body p-0">
         {% if in_house %}
         <table class="table table-sm mb-0">
-          <thead><tr><th>房号</th><th>客人</th><th>离店</th><th style="width:11rem">续住</th><th class="text-right">退房</th></tr></thead>
+          <thead><tr><th>房号</th><th>客人</th><th>离店</th><th style="width:9rem">续住</th><th class="text-right">退房</th></tr></thead>
           <tbody>
             {% for r in in_house %}
             <tr>
               <td>{{ r.room.room_no }}<br><span class="text-muted small">{{ r.room.room_type.name }}</span></td>
-              <td>{{ r.customer.name }}<br><span class="text-muted small text-monospace">{{ r.reservation_no }}</span></td>
+              <td>{{ r.customer.name }}<br><span class="text-muted small text-monospace text-nowrap">{{ r.reservation_no }}</span></td>
               <td>{{ r.check_out_date|date:'m-d' }}</td>
               <td>
                 <form method="post" action="{% url 'core:checkin_new' %}" class="form-inline">

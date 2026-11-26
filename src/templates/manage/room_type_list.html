@@ -44,17 +44,17 @@
     <table class="table table-hover table-sm mb-0">
       <thead>
         <tr>
-          <th style="width:60px">编号</th>
+          <th style="width:52px">编号</th>
           <th>房型名称</th>
-          <th style="width:100px">床型</th>
-          <th style="width:90px">面积(㎡)</th>
-          <th style="width:90px">可住人数</th>
-          <th style="width:120px" class="text-right">标准价(元)</th>
-          <th style="width:90px" class="text-right">房间数</th>
+          <th style="width:80px">床型</th>
+          <th style="width:70px">面积(㎡)</th>
+          <th style="width:70px">可住人数</th>
+          <th style="width:100px" class="text-right">标准价(元)</th>
+          <th style="width:80px" class="text-right">房间数</th>
           <th style="width:80px" class="text-right">可售房</th>
-          <th style="width:90px" class="text-right">价格方案</th>
-          <th style="width:90px">状态</th>
-          <th style="width:200px">操作</th>
+          <th style="width:80px" class="text-right">价格方案</th>
+          <th style="width:70px">状态</th>
+          <th style="width:196px">操作</th>
         </tr>
       </thead>
       <tbody>
@@ -76,15 +76,15 @@
                 <span class="badge badge-secondary">已停用</span>
               {% endif %}
             </td>
-            <td>
-              <a class="btn btn-sm btn-outline-primary" href="{% url 'core:room_type_edit' item.id %}">
+            <td class="text-nowrap">
+              <a class="btn btn-xs btn-outline-primary" href="{% url 'core:room_type_edit' item.id %}">
                 <i class="fas fa-edit"></i> 编辑
               </a>
               <form method="post" class="d-inline" data-confirm="确认{% if item.is_active %}停用{% else %}重新上架{% endif %}「{{ item.name }}」？停用后客户查不到该房型，但不影响已存在的房间与订单。">
                 {% csrf_token %}
                 <input type="hidden" name="action" value="toggle">
                 <input type="hidden" name="room_type_id" value="{{ item.id }}">
-                <button type="submit" class="btn btn-sm btn-outline-secondary">
+                <button type="submit" class="btn btn-xs btn-outline-secondary">
                   {% if item.is_active %}停用{% else %}上架{% endif %}
                 </button>
               </form>
@@ -92,7 +92,7 @@
                 {% csrf_token %}
                 <input type="hidden" name="action" value="delete">
                 <input type="hidden" name="room_type_id" value="{{ item.id }}">
-                <button type="submit" class="btn btn-sm btn-outline-danger">删除</button>
+                <button type="submit" class="btn btn-xs btn-outline-danger">删除</button>
               </form>
             </td>
           </tr>
