@@ -1,11 +1,11 @@
 """增值服务（F07 的消费明细）：价目表维护（P15）+ 前台登记与记录（P16）。
 
 设计要点：
-- `service_order` 是「入住期间发生的消费」，登记一次就落一条明细，`unit_price` 存当时单价（快照），
+- `service_order` 是“入住期间发生的消费”，登记一次就落一条明细，`unit_price` 存当时单价（快照），
   `amount` 由数据库生成列 `quantity * unit_price` 算出，应用层不写。
 - 登记后把 `check_in_record.service_charge` / `total_charge` 按**全部**已登记明细重算，
-  保证退房结算页的「服务费」与明细一致（结算页只负责加收房费与收退款，不再重复登记已有明细）。
-- 价目表停用（`is_active=False`）只影响「还能不能选」，历史明细仍按快照保留。
+  保证退房结算页的“服务费”与明细一致（结算页只负责加收房费与收退款，不再重复登记已有明细）。
+- 价目表停用（`is_active=False`）只影响“还能不能选”，历史明细仍按快照保留。
 """
 
 from __future__ import annotations
@@ -91,7 +91,7 @@ def _handle_item_action(request):
         item.save(update_fields=["is_active"])
         messages.success(
             request,
-            "服务项目「%s」已%s。" % (item.name, "上架" if item.is_active else "下架（历史明细保留）"),
+            "服务项目“%s”已%s。" % (item.name, "上架" if item.is_active else "下架（历史明细保留）"),
         )
         return redirect("core:service_item_list")
 
@@ -99,16 +99,16 @@ def _handle_item_action(request):
         if ServiceOrder.objects.filter(service_item_id=item.pk).exists():
             messages.error(
                 request,
-                "「%s」已有消费记录，不能删除；如果不再提供，请下架。" % item.name,
+                "“%s”已有消费记录，不能删除；如果不再提供，请下架。" % item.name,
             )
             return redirect("core:service_item_list")
         try:
             with transaction.atomic():
                 item.delete()
         except IntegrityError:
-            messages.error(request, "「%s」仍被其他数据引用，不能删除。" % item.name)
+            messages.error(request, "“%s”仍被其他数据引用，不能删除。" % item.name)
             return redirect("core:service_item_list")
-        messages.success(request, "服务项目「%s」已删除。" % item.name)
+        messages.success(request, "服务项目“%s”已删除。" % item.name)
         return redirect("core:service_item_list")
 
     messages.error(request, "未识别的操作。")
@@ -182,7 +182,7 @@ def service_item_form(request, pk: int | None = None):
 
         messages.success(
             request,
-            "服务项目「%s」已%s（%s %.2f 元/%s）。" % (item.name, verb, item.code, item.price, item.unit),
+            "服务项目“%s”已%s（%s %.2f 元/%s）。" % (item.name, verb, item.code, item.price, item.unit),
         )
         return redirect("core:service_item_list")
 
@@ -321,7 +321,7 @@ def _submit_service_register(request):
     inactive = [item.name for item in items.values() if not item.is_active]
     if inactive:
         return _register_error(
-            request, record, "服务项目「%s」已下架，不能登记。" % "、".join(inactive),
+            request, record, "服务项目“%s”已下架，不能登记。" % "、".join(inactive),
         )
 
     try:

@@ -309,7 +309,7 @@ def _submit_checkout(request, record: CheckInRecord):
 
     # ---- 先在内存里算一遍账单，差额不平就不落库
     room_charge = _room_charge(record, checkout_at)
-    # 服务费 = 入住期间已登记的明细（可能在前台「增值服务」页登记）+ 本次结算新增的行
+    # 服务费 = 入住期间已登记的明细（可能在前台“增值服务”页登记）+ 本次结算新增的行
     registered_service = sum(
         (Decimal(str(order.amount)) for order in _service_orders(record)),
         Decimal("0.00"),
@@ -390,7 +390,7 @@ def _submit_checkout(request, record: CheckInRecord):
     messages.success(
         request,
         f"退房结算完成：{record.guest_name} 房费 {room_charge:.2f} + 服务费 {service_charge:.2f}"
-        f" + 加收 {extra:.2f} = 应收 {total_charge:.2f} 元{tail}；房间 {reservation.room.room_no} 已转「清洁中」。",
+        f" + 加收 {extra:.2f} = 应收 {total_charge:.2f} 元{tail}；房间 {reservation.room.room_no} 已转“清洁中”。",
     )
     return redirect("core:checkin_new")
 

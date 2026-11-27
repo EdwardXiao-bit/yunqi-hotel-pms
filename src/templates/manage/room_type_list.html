@@ -80,7 +80,7 @@
               <a class="btn btn-xs btn-outline-primary" href="{% url 'core:room_type_edit' item.id %}">
                 <i class="fas fa-edit"></i> 编辑
               </a>
-              <form method="post" class="d-inline" data-confirm="确认{% if item.is_active %}停用{% else %}重新上架{% endif %}「{{ item.name }}」？停用后客户查不到该房型，但不影响已存在的房间与订单。">
+              <form method="post" class="d-inline" data-confirm="确认{% if item.is_active %}停用{% else %}重新上架{% endif %}“{{ item.name }}”？停用后客户查不到该房型，但不影响已存在的房间与订单。">
                 {% csrf_token %}
                 <input type="hidden" name="action" value="toggle">
                 <input type="hidden" name="room_type_id" value="{{ item.id }}">
@@ -88,7 +88,7 @@
                   {% if item.is_active %}停用{% else %}上架{% endif %}
                 </button>
               </form>
-              <form method="post" class="d-inline" data-confirm="确认删除「{{ item.name }}」？只有没有任何房间/价格方案引用时才能删除，删除不可恢复。">
+              <form method="post" class="d-inline" data-confirm="确认删除“{{ item.name }}”？只有没有任何房间/价格方案引用时才能删除，删除不可恢复。">
                 {% csrf_token %}
                 <input type="hidden" name="action" value="delete">
                 <input type="hidden" name="room_type_id" value="{{ item.id }}">

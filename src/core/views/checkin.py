@@ -8,7 +8,7 @@
 3. 续住：在住订单延长离店日期，先查区间冲突（其他有效预订 / 维修停用区间），再更新
    `check_out_date` 让触发器重算逐日价格（离线 sqlite 由本模块补等价明细）。
 
-房态约定：`room.status` 只表达物理可用性（4 态），**入住不会把房间写成「入住中」**；占用由订单推导。
+房态约定：`room.status` 只表达物理可用性（4 态），**入住不会把房间写成“入住中”**；占用由订单推导。
 入住前若房间处于 `cleaning`，按契约要求先在看板标记清洁完成，本页只给提示不代改。
 """
 from __future__ import annotations
@@ -116,19 +116,19 @@ def _checkin_block_reason(reservation: Reservation) -> str | None:
     """办理入住前的前置检查（不满足时页面直接给一条中文原因）。"""
     today = timezone.localdate()
     if reservation.status == "pending":
-        return "该预订尚未确认，请先在「预订管理」里确认后再办理入住。"
+        return "该预订尚未确认，请先在“预订管理”里确认后再办理入住。"
     if reservation.status == "checked_in":
         return "该预订已经办理过入住。"
     if reservation.status not in ("confirmed",):
-        return f"当前状态为「{reservation.get_status_display()}」，不能办理入住。"
+        return f"当前状态为“{reservation.get_status_display()}”，不能办理入住。"
     if reservation.check_in_date > today:
         return (
             f"入住日期还没到（{reservation.check_in_date.isoformat()}），"
-            "如需提前入住请先在「预订管理」里改期。"
+            "如需提前入住请先在“预订管理”里改期。"
         )
     room = reservation.room
     if room.status in ("maintenance", "disabled"):
-        return f"房间 {room.room_no} 当前是「{room.get_status_display()}」，不能入住，请先处理房态。"
+        return f"房间 {room.room_no} 当前是“{room.get_status_display()}”，不能入住，请先处理房态。"
     if room.status == "cleaning":
         return f"房间 {room.room_no} 仍在清洁中，请先在看板里标记清洁完成，再办理入住。"
     return None
@@ -184,7 +184,7 @@ def _submit_checkin(request):
                 total_charge=reservation.total_amount,
                 remark=data["remark"] or None,
             )
-            # 押金同时记一条支付流水，退房结算按「应收 − 已收已退」算差额（与 v_check_in_detail 口径一致）
+            # 押金同时记一条支付流水，退房结算按“应收 − 已收已退”算差额（与 v_check_in_detail 口径一致）
             record_deposit(record, deposit, request.user)
             reservation.status = "checked_in"
             reservation.save(update_fields=["status", "updated_at"])
@@ -292,7 +292,7 @@ def _submit_walkin(request):
     room = Room.objects.select_related("room_type").filter(pk=room_id or 0).first()
     if room is not None:
         if room.status in ("maintenance", "disabled"):
-            errors.append(f"房间 {room.room_no} 当前是「{room.get_status_display()}」，不能入住。")
+            errors.append(f"房间 {room.room_no} 当前是“{room.get_status_display()}”，不能入住。")
         elif room.status == "cleaning":
             errors.append(f"房间 {room.room_no} 仍在清洁中，请先标记清洁完成。")
         elif guest_count > room.room_type.capacity:
@@ -488,7 +488,7 @@ def _extend_conflict(reservation: Reservation, new_check_out: date) -> str | Non
     """续住的新增区间是否与其它有效订单或维修/停用区间冲突。"""
     room = reservation.room
     if room.status in ("maintenance", "disabled"):
-        return f"房间 {room.room_no} 当前是「{room.get_status_display()}」，不能续住。"
+        return f"房间 {room.room_no} 当前是“{room.get_status_display()}”，不能续住。"
 
     others = (
         Reservation.objects.select_related("customer")

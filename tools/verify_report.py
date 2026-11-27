@@ -91,7 +91,7 @@ def main():
     ok, msg = seq_ok(tabs, "表")
     check(ok, msg)
 
-    # 每个图题/表题都应在正文里被引用（允许「表 3-3 至表 3-15」这类区间引用）
+    # 每个图题/表题都应在正文里被引用（允许“表 3-3 至表 3-15”这类区间引用）
     body_wo_caps = "\n".join(
         p.text for p in paras if not re.match(r"^(图|表) \d+-\d+", p.text.strip())
     )
@@ -110,7 +110,7 @@ def main():
     check(not missing, f"图表均被正文引用（未引用：{missing[:5]}）" if missing else "图表均被正文引用")
 
     # ---- 占位符清除
-    check("待补图" not in text, "没有遗留「待补图」占位")
+    check("待补图" not in text, "没有遗留“待补图”占位")
     check("TODO" not in text and "TBD" not in text, "没有遗留 TODO/TBD")
 
     # ---- 页面与版式
@@ -155,7 +155,7 @@ def main():
     # ---- 封面字段
     head = text[:1500]
     for field in ("课题名称", "专业", "负责人", "组员", "指导教师", "提交时间"):
-        check(field in head, f"封面含「{field}」")
+        check(field in head, f"封面含“{field}”")
 
     # ---- 参考文献
     refs = re.findall(r"^\[\d+\]", text, flags=re.M)

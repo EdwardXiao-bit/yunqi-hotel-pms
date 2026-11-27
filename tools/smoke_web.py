@@ -313,7 +313,7 @@ def main() -> int:
         check("逐日成交价格" in detail_body and "当日晚价" in detail_body, "订单详情渲染逐日成交价格表")
         check("取消预订" in detail_body, "待确认订单详情显示“取消预订”按钮")
 
-        # 同一房间同一区间重复下单 → 预检查判定为「同客户重复提交」（E03，真库上则由 23P01 兜底）
+        # 同一房间同一区间重复下单 → 预检查判定为“同客户重复提交”（E03，真库上则由 23P01 兜底）
         duplicate = customer_client.post(
             "/reservations/new/",
             {
@@ -330,7 +330,7 @@ def main() -> int:
         check(
             duplicate.status_code == 200
             and ("请勿重复提交" in duplicate_text or "不可预订" in duplicate_text),
-            "同房间同区间重复下单被拒绝并提示「请勿重复提交」（E03）",
+            "同房间同区间重复下单被拒绝并提示“请勿重复提交”（E03）",
             str(duplicate.status_code),
         )
 
@@ -1311,7 +1311,7 @@ def main() -> int:
             .select_related("reservation", "reservation__customer")
             .order_by("id")
         )
-        # 优先选「客户有登录账号」的记录；离线种子里的在住记录都是散客自动建档，
+        # 优先选“客户有登录账号”的记录；离线种子里的在住记录都是散客自动建档，
         # 这里把其中一条的客户档案挂到 zhangwei 账号上，才能顺带验证客户详情页。
         login_user = get_user_model().objects.filter(username="zhangwei").first()
         in_house_record = next(
@@ -1369,7 +1369,7 @@ def main() -> int:
             detail_body = detail_page.content.decode("utf-8")
             check("测试晚茶" in detail_body, "P16 选中客人后显示已登记服务明细")
 
-            # 客户在「我的预订」详情里能看到这笔消费
+            # 客户在“我的预订”详情里能看到这笔消费
             reservation = in_house_record.reservation
             check(
                 bool(reservation.customer and reservation.customer.user_id),
@@ -1454,7 +1454,7 @@ def main() -> int:
 
 
 def _preflight_real_db() -> int:
-    """真库模式预检：把「连不上 / 口令错」翻译成中文提示，避免 psql 本地化消息解码崩溃。"""
+    """真库模式预检：把“连不上 / 口令错”翻译成中文提示，避免 psql 本地化消息解码崩溃。"""
     import psycopg2
     from django.conf import settings
 
@@ -1475,7 +1475,7 @@ def _preflight_real_db() -> int:
         if isinstance(exc, UnicodeDecodeError):
             print(
                 "  原因：PostgreSQL 返回的是中文（GBK）错误消息，Python 按 UTF-8 解码失败 ——"
-                " 实际含义几乎总是「口令认证失败」。\n"
+                " 实际含义几乎总是“口令认证失败”。\n"
                 "  排查：① 角色口令可能没设上 —— 进 psql（-U postgres -d yunqi_hotel）后执行元命令\n"
                 "        \\password yunqi_app（连输两次、不回显；注意这是 psql 元命令，不能放进 -c）\n"
                 "        ② 确认 .env 的 DB_PASSWORD 与上一步输入完全一致（首尾空格与引号会被 strip）\n"

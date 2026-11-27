@@ -2,7 +2,7 @@
 
 页面契约见 `docs/页面约定.md`（P09 `/reception/board/`）：
 - 按楼层（或房型）展示房间当前 4 态，颜色分组；
-- 同日显示「今日到店」「在住」信息（来自 `reservation` / `check_in_record`，不写进房态）；
+- 同日显示“今日到店”“在住”信息（来自 `reservation` / `check_in_record`，不写进房态）；
 - 支持清洁完成恢复正常、登记维修/停用区间、结束维修/停用、置为清洁中。
 
 房态口径（`AGENTS.md` §4.1）：`room.status` 只表达当下物理可用性
@@ -259,13 +259,13 @@ def _active_block_of(room: Room, today: date) -> RoomBlock | None:
 
 def _mark_clean(request, room: Room, back: str):
     if room.status != "cleaning":
-        messages.error(request, f"房间 {room.room_no} 当前不是「清洁中」，无需恢复。")
+        messages.error(request, f"房间 {room.room_no} 当前不是“清洁中”，无需恢复。")
         return redirect(back)
     block = _active_block_of(room, timezone.localdate())
     if block is not None:
         messages.error(
             request,
-            f"房间 {room.room_no} 处于「{block.get_block_type_display()}」区间"
+            f"房间 {room.room_no} 处于“{block.get_block_type_display()}”区间"
             f"（{block.start_date} 至 {block.end_date}），请先结束后再恢复正常。",
         )
         return redirect(back)
@@ -273,13 +273,13 @@ def _mark_clean(request, room: Room, back: str):
         _set_operator(request.user)
         room.status = "available"
         room.save(update_fields=["status", "updated_at"])
-    messages.success(request, f"房间 {room.room_no} 已清洁完成，恢复为「正常」。")
+    messages.success(request, f"房间 {room.room_no} 已清洁完成，恢复为“正常”。")
     return redirect(back)
 
 
 def _mark_cleaning(request, room: Room, back: str):
     if room.status != "available":
-        messages.error(request, f"只有「正常」状态的房间可以置为清洁中，房间 {room.room_no} 当前是「{room.get_status_display()}」。")
+        messages.error(request, f"只有“正常”状态的房间可以置为清洁中，房间 {room.room_no} 当前是“{room.get_status_display()}”。")
         return redirect(back)
     if _active_block_of(room, timezone.localdate()) is not None:
         messages.error(request, f"房间 {room.room_no} 处于维修/停用区间，不能置为清洁中。")
@@ -288,7 +288,7 @@ def _mark_cleaning(request, room: Room, back: str):
         _set_operator(request.user)
         room.status = "cleaning"
         room.save(update_fields=["status", "updated_at"])
-    messages.success(request, f"房间 {room.room_no} 已置为「清洁中」。")
+    messages.success(request, f"房间 {room.room_no} 已置为“清洁中”。")
     return redirect(back)
 
 
@@ -376,7 +376,7 @@ def _register_block(request, room: Room, today: date, back: str):
         return redirect(back)
 
     label = block.get_block_type_display()
-    messages.success(request, f"房间 {room.room_no} 已登记「{label}」：{start} 至 {end}（{reason or '未填写原因'}）。")
+    messages.success(request, f"房间 {room.room_no} 已登记“{label}”：{start} 至 {end}（{reason or '未填写原因'}）。")
     return redirect(back)
 
 
@@ -400,5 +400,5 @@ def _finish_block(request, room: Room, today: date, back: str):
     except IntegrityError:
         messages.error(request, "结束维修/停用失败：区间调整与其它登记冲突，请联系管理员。")
         return redirect(back)
-    messages.success(request, f"房间 {room.room_no} 已结束「{label}」，房态恢复为「正常」。")
+    messages.success(request, f"房间 {room.room_no} 已结束“{label}”，房态恢复为“正常”。")
     return redirect(back)

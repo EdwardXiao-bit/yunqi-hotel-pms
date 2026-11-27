@@ -5,14 +5,14 @@
     REPORT_DOCX_OUT=work/_report_preview.docx python tools/build_report_docx.py
 
 正文素材在 tools/report_text.py，按章填写即可；未填写的章节（None）自动跳过，
-因此可以「写一章、渲染一章」地增量推进。
+因此可以“写一章、渲染一章”地增量推进。
 
 版式参数见 docs/04-报告撰写规范.md：
     A4；上下 2.54 cm、左右 3.3 cm（版心 14.4 cm，小四每行 34 汉字）；
     正文宋体 12pt、行距固定 20 磅、首行缩进 2 字符；
     一级标题黑体 18pt（段前 12 后 6）、二级黑体 14pt、三级黑体 12pt；
     图题在下、五号宋体居中；表题在上、五号宋体居中，表格用三线表；
-    页脚「课程名称 / 学生姓名 / 学生学号 + 第 N 页」。
+    页脚“课程名称 / 学生姓名 / 学生学号 + 第 N 页”。
 """
 
 from __future__ import annotations

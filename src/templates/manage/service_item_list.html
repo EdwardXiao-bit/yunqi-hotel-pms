@@ -94,7 +94,7 @@
               <input type="hidden" name="item_id" value="{{ item.id }}">
               <button type="submit" class="btn btn-sm btn-outline-secondary">{% if item.is_active %}下架{% else %}上架{% endif %}</button>
             </form>
-            <form method="post" class="d-inline" data-confirm="确定删除服务项目「{{ item.name }}」吗？已有消费记录的项目不会被删除。">
+            <form method="post" class="d-inline" data-confirm="确定删除服务项目“{{ item.name }}”吗？已有消费记录的项目不会被删除。">
               {% csrf_token %}
               <input type="hidden" name="action" value="delete">
               <input type="hidden" name="item_id" value="{{ item.id }}">
@@ -110,7 +110,7 @@
   </div>
 
   <div class="card-footer text-muted">
-    价目表只决定「能不能选、按什么价」；已登记的消费明细按当时单价快照保存，改价不影响历史账单。下架后历史明细与结算不受影响。
+    价目表只决定“能不能选、按什么价”；已登记的消费明细按当时单价快照保存，改价不影响历史账单。下架后历史明细与结算不受影响。
   </div>
 </div>
 {% endblock %}

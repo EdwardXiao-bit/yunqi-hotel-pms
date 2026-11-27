@@ -2,7 +2,7 @@
 """校验第一次提交件：功能清单 xlsx 与 Word 汇总 docx 的结构与版式。
 
 v2（2026-10-30）：文案换成胡宇书修改版（长描述、9 项）、截图可能 1–2 张、
-Word 增加「四、数据库要点」（13 张表口径），断言随之更新。
+Word 增加“四、数据库要点”（13 张表口径），断言随之更新。
 """
 import os
 import sys
@@ -36,7 +36,7 @@ def check(cond, msg):
 
 # ---------- xlsx（软件功能清单 SR 表） ----------
 wb = load_workbook(XLSX)
-check("软件功能清单" in wb.sheetnames, f"sheet 名含「软件功能清单」（{wb.sheetnames}）")
+check("软件功能清单" in wb.sheetnames, f"sheet 名含“软件功能清单”（{wb.sheetnames}）")
 ws = wb["软件功能清单"]
 check(ws.max_row == 31 and ws.max_column == 7, f"sheet 尺寸 {ws.max_row}x{ws.max_column}（期望 31x7 = 抬头2 + 表头1 + 28 条 SR）")
 check("软件功能清单" in (ws["A1"].value or "") and "云栖酒店" in (ws["A1"].value or ""), "A1 抬头含表名与项目名称")

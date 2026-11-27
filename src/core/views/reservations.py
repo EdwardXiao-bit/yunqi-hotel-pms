@@ -90,7 +90,7 @@ def _render_create_form(request, customer, *, data: dict | None = None, errors: 
         )
     used_room_id = room.pk if room else room_id
 
-    # 默认日期：没带参数时按「明天 → 后天」
+    # 默认日期：没带参数时按“明天 → 后天”
     if not check_in_raw:
         check_in_raw = (today + timedelta(days=1)).isoformat()
     if not check_out_raw:

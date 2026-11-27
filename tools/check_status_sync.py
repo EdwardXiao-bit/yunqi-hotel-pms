@@ -1,7 +1,7 @@
-"""状态一致性检查：把「文档状态」与「实际验证结果」对齐，防止里程碑/任务状态再次漂移。
+"""状态一致性检查：把“文档状态”与“实际验证结果”对齐，防止里程碑/任务状态再次漂移。
 
 背景（2026-10-31 两次事故）：
-  1) 阶段 4 在 F06/F07/F02/F08 全部落地后仍显示「未开始」——收尾只改了任务行与说明行，漏了阶段行；
+  1) 阶段 4 在 F06/F07/F02/F08 全部落地后仍显示“未开始”——收尾只改了任务行与说明行，漏了阶段行；
   2) 阶段 3 在 F04/F05 时被改成 🟡，之后 P01 与 EXPLAIN 补完，却没人把它翻回 ✅，且行内留着旧冒烟数字与已完成待办。
 
 本脚本把这两类错误变成可执行的断言，提交前由 .githooks/pre-commit 调用：
@@ -27,7 +27,7 @@ DOCS_03 = ROOT / "docs" / "03-实施计划.md"
 AGENTS = ROOT / "AGENTS.md"
 README = ROOT / "README.md"
 
-# 阶段与其任务归属（与 docs/03 §2 里程碑的「交付物」列一致；新增阶段时同步这里）
+# 阶段与其任务归属（与 docs/03 §2 里程碑的“交付物”列一致；新增阶段时同步这里）
 STAGE_TASKS: dict[str, list[str]] = {
     "3": ["T4", "T5", "T6", "T7"],
     "4": ["T8", "T9", "T10"],
@@ -90,7 +90,7 @@ def parse_milestone_table(text: str) -> dict[str, dict[str, str]]:
 def parse_task_table(text: str) -> dict[str, str]:
     """返回 {T 号: 状态列}。
 
-    只认「任务状态」表：其第 2 列是状态（✅/🟡/未开始），而 §3 的 WBS 表第 2 列是负责人（人名）。
+    只认“任务状态”表：其第 2 列是状态（✅/🟡/未开始），而 §3 的 WBS 表第 2 列是负责人（人名）。
     同一 T 号在两表都出现，故必须在状态列里认出图标才收录。
     """
     tasks: dict[str, str] = {}
@@ -104,7 +104,7 @@ def parse_task_table(text: str) -> dict[str, str]:
         if not ("✅" in cell or "🟡" in cell or "未开始" in cell):
             continue
         ids = [first]
-        # 合并行形如「T15–T17」：把区间展开成单个任务号
+        # 合并行形如“T15–T17”：把区间展开成单个任务号
         span = re.search(r"[–\-]\s*T(\d+)", tail)
         if span:
             start, end = int(first[1:]), int(span.group(1))
@@ -149,7 +149,7 @@ def check_stage_vs_tasks(stages: dict[str, dict[str, str]], tasks: dict[str, str
         if all_done and icon != "✅":
             fail(
                 f"阶段 {stage}（{stages[stage]['name']}）的任务已全部完成"
-                f"（{'、'.join(tids)}），但阶段行状态仍是「{text[:40]}…」——应翻 ✅ 并写提前天数"
+                f"（{'、'.join(tids)}），但阶段行状态仍是“{text[:40]}…”——应翻 ✅ 并写提前天数"
             )
         if icon == "✅" and not all_done:
             undone = [t for t, v in icons.items() if v != "✅"]
@@ -183,7 +183,7 @@ def check_task_leftovers(tasks: dict[str, str]) -> None:
 
 
 def check_stale_task_mentions(doc_text: str, tasks: dict[str, str]) -> None:
-    """段落里写「T13、T15–T17 未开始」这类话时，被点名的任务必须确实未完成。"""
+    """段落里写“T13、T15–T17 未开始”这类话时，被点名的任务必须确实未完成。"""
     for raw in doc_text.splitlines():
         if "未开始" not in raw:
             continue
@@ -191,7 +191,7 @@ def check_stale_task_mentions(doc_text: str, tasks: dict[str, str]) -> None:
         done = [t for t in dict.fromkeys(mentioned) if tasks.get(t) and status_icon(tasks[t]) == "✅"]
         if done:
             fail(
-                f"文档里仍写着「{'、'.join(done)} 未开始」，但任务状态表已标 ✅ —— "
+                f"文档里仍写着“{'、'.join(done)} 未开始”，但任务状态表已标 ✅ —— "
                 f"同步这一行：{raw.strip()[:70]}"
             )
 
@@ -207,31 +207,31 @@ def collect_smoke_numbers(text: str) -> list[tuple[int, int, str]]:
 def check_smoke_baseline(doc_text: str, agents_text: str, readme_text: str) -> tuple[int, int]:
     pairs = collect_smoke_numbers(doc_text)
     if not pairs:
-        fail("docs/03 里找不到任何「sqlite N 项 / 真库只读 M 项」的冒烟基线")
+        fail("docs/03 里找不到任何“sqlite N 项 / 真库只读 M 项”的冒烟基线")
         return (0, 0)
     off_max = max(p[0] for p in pairs)
     real_max = max(p[1] for p in pairs)
 
-    # 任务行的数字是“该任务完成时”的记录，允许低于基线；但「状态说明」那一句必须写当前基线，
+    # 任务行的数字是“该任务完成时”的记录，允许低于基线；但“状态说明”那一句必须写当前基线，
     # 否则读者会以为基线还是旧的（阶段 3 事故就是这样把 111/88 留在表头的）。
     status_note = next(
         (ln for ln in doc_text.splitlines() if ln.startswith("> 状态列更新于")), ""
     )
     note_hits = list(SMOKE_RE.finditer(status_note))
     if status_note and not note_hits:
-        fail("docs/03 的「状态说明」行（> 状态列更新于 …）里没有当前冒烟基线")
+        fail("docs/03 的“状态说明”行（> 状态列更新于 …）里没有当前冒烟基线")
     elif note_hits:
         got = note_hits[-1]
         if (int(got.group(1)), int(got.group(2))) != (off_max, real_max):
             fail(
-                f"docs/03「状态说明」行写的是 {got.group(1)}/{got.group(2)}，"
+                f"docs/03“状态说明”行写的是 {got.group(1)}/{got.group(2)}，"
                 f"不是当前基线 {off_max}/{real_max}"
             )
 
     # AGENTS.md §4.2 的验证方式必须与基线一致
     m = AGENTS_SMOKE_RE.search(agents_text)
     if not m:
-        fail("AGENTS.md §4.2 找不到「**N/N（离线 sqlite）** 与 **M/M（真库只读）**」形式的冒烟基线")
+        fail("AGENTS.md §4.2 找不到“**N/N（离线 sqlite）** 与 **M/M（真库只读）**”形式的冒烟基线")
     else:
         a_off, a_off2, a_real, a_real2 = (int(x) for x in m.groups())
         if a_off != a_off2:
@@ -292,7 +292,7 @@ def run_offline_smoke() -> int | None:
     m = re.search(r"结果：(\d+)\s*项通过", out)
     if not m:
         fail(
-            f"离线冒烟没有打印「结果：N 项通过」，退出码 {proc.returncode}；"
+            f"离线冒烟没有打印“结果：N 项通过”，退出码 {proc.returncode}；"
             f"日志见 work/status_smoke.log，末尾：{out[-300:]}"
         )
         return None

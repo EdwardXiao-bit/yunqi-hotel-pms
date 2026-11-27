@@ -152,13 +152,13 @@ def _handle_list_action(request):
         room_type.is_active = not room_type.is_active
         room_type.save(update_fields=["is_active", "updated_at"])
         state = "重新上架" if room_type.is_active else "停用"
-        messages.success(request, f"房型「{room_type.name}」已{state}。")
+        messages.success(request, f"房型“{room_type.name}”已{state}。")
         return _back_to_list()
 
     if action == "delete":
         blockers = _deletion_blockers(room_type)
         if blockers:
-            messages.error(request, f"房型「{room_type.name}」{blockers}，不能删除；请改为停用。")
+            messages.error(request, f"房型“{room_type.name}”{blockers}，不能删除；请改为停用。")
             return _back_to_list()
         try:
             room_type.delete()
@@ -166,10 +166,10 @@ def _handle_list_action(request):
             # 并发或未预见的引用：数据库 RESTRICT 兜底
             messages.error(
                 request,
-                f"房型「{room_type.name}」仍被房间或预订引用（数据库 RESTRICT 拒绝删除），请改为停用。",
+                f"房型“{room_type.name}”仍被房间或预订引用（数据库 RESTRICT 拒绝删除），请改为停用。",
             )
             return _back_to_list()
-        messages.success(request, f"房型「{room_type.name}」已删除。")
+        messages.success(request, f"房型“{room_type.name}”已删除。")
         return _back_to_list()
 
     messages.warning(request, "未知操作，未做任何修改。")
@@ -306,7 +306,7 @@ def _save_room_type(request, room_type: RoomType | None):
         if room_type is not None:
             duplicate = duplicate.exclude(pk=room_type.id)
         if duplicate.exists():
-            errors.append(f"房型名称「{data['name']}」已存在，请换一个名称。")
+            errors.append(f"房型名称“{data['name']}”已存在，请换一个名称。")
 
     if errors:
         return _render_form(request, room_type, posted=data, error="；".join(errors))
@@ -321,7 +321,7 @@ def _save_room_type(request, room_type: RoomType | None):
             description=data["description"] or None,
             is_active=data["is_active"],
         )
-        messages.success(request, f"房型「{room_type.name}」已创建，可继续为它添加价格方案。")
+        messages.success(request, f"房型“{room_type.name}”已创建，可继续为它添加价格方案。")
     else:
         room_type.name = data["name"]
         room_type.bed_type = data["bed_type"]
@@ -331,7 +331,7 @@ def _save_room_type(request, room_type: RoomType | None):
         room_type.description = data["description"] or None
         room_type.is_active = data["is_active"]
         room_type.save()
-        messages.success(request, f"房型「{room_type.name}」已保存。")
+        messages.success(request, f"房型“{room_type.name}”已保存。")
 
     return redirect("core:room_type_edit", pk=room_type.pk)
 
@@ -403,7 +403,7 @@ def _delete_room_type(request, room_type: RoomType):
     blockers = _deletion_blockers(room_type)
     if blockers:
         return _render_form(
-            request, room_type, error=f"房型「{room_type.name}」{blockers}，不能删除；请改为停用。"
+            request, room_type, error=f"房型“{room_type.name}”{blockers}，不能删除；请改为停用。"
         )
     try:
         with transaction.atomic():
@@ -412,9 +412,9 @@ def _delete_room_type(request, room_type: RoomType):
         return _render_form(
             request,
             room_type,
-            error=f"房型「{room_type.name}」仍被其他数据引用（数据库 RESTRICT 拒绝删除），请改为停用。",
+            error=f"房型“{room_type.name}”仍被其他数据引用（数据库 RESTRICT 拒绝删除），请改为停用。",
         )
-    messages.success(request, f"房型「{room_type.name}」已删除。")
+    messages.success(request, f"房型“{room_type.name}”已删除。")
     return _back_to_list()
 
 
@@ -580,7 +580,7 @@ def _handle_room_action(request):
 
 
 def _parse_room_nos(raw: str) -> list[str]:
-    """把「801,802 803；804」这类输入拆成房号列表（去重保序）。"""
+    """把“801,802 803；804”这类输入拆成房号列表（去重保序）。"""
     cleaned = raw.replace("，", ",").replace("、", ",").replace("；", ",").replace(";", ",")
     for sep in ("\n", "\r", "\t", " "):
         cleaned = cleaned.replace(sep, ",")
@@ -816,14 +816,14 @@ def _room_delete(request):
     if Reservation.objects.filter(room_id=room.pk).exists():
         messages.error(
             request,
-            "房间 %s 已有预订记录，不能删除；如果不再使用，请把房态改为「停用」。"
+            "房间 %s 已有预订记录，不能删除；如果不再使用，请把房态改为“停用”。"
             % room.room_no,
         )
         return redirect("core:room_list")
     if RoomBlock.objects.filter(room_id=room.pk).exists():
         messages.error(
             request,
-            "房间 %s 有维修/停用登记，不能删除；请先结束这些登记，或把房态改为「停用」。"
+            "房间 %s 有维修/停用登记，不能删除；请先结束这些登记，或把房态改为“停用”。"
             % room.room_no,
         )
         return redirect("core:room_list")

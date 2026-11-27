@@ -131,7 +131,7 @@
           </form>
           <div class="small text-muted mt-2">
             生效区间是<strong>闭区间</strong>（含起止当天）；区间重叠会被数据库排他约束
-            系统会拒绝并提示「该房型在此日期区间已有价格方案」。改价请删旧方案再建新方案。
+            系统会拒绝并提示“该房型在此日期区间已有价格方案”。改价请删旧方案再建新方案。
           </div>
         </div>
       </div>
@@ -141,9 +141,9 @@
         <div class="card-body">
           <p class="text-muted small mb-2">
             只有该房型下没有任何房间、且没有价格方案时才能删除；否则数据库会以 RESTRICT 拒绝（E08），
-            这时请改用「停用」——停用不影响已有房间与订单，只是客户查不到。
+            这时请改用“停用”——停用不影响已有房间与订单，只是客户查不到。
           </p>
-          <form method="post" data-confirm="确认删除房型「{{ room_type.name }}」？删除不可恢复。">
+          <form method="post" data-confirm="确认删除房型“{{ room_type.name }}”？删除不可恢复。">
             {% csrf_token %}
             <input type="hidden" name="action" value="delete">
             <button type="submit" class="btn btn-sm btn-outline-danger">删除该房型</button>

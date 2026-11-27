@@ -26,7 +26,7 @@
       {% if overtime_days %}
       <div class="card-body pt-2 pb-0">
         <div class="alert alert-warning py-2 mb-2 small">
-          <i class="fas fa-clock mr-1"></i>已超过计划离店日期 {{ overtime_days }} 天，如需加收请在下方「加收房费」里录入。
+          <i class="fas fa-clock mr-1"></i>已超过计划离店日期 {{ overtime_days }} 天，如需加收请在下方“加收房费”里录入。
         </div>
       </div>
       {% elif early_days %}
@@ -97,7 +97,7 @@
         {% if balance > 0 %}
         <div class="alert alert-warning py-2 mt-2 mb-0 small"><i class="fas fa-exclamation-triangle mr-1"></i>押金不足，需补收 {{ balance|floatformat:2 }} 元（E07）。</div>
         {% elif balance < 0 %}
-        <div class="alert alert-info py-2 mt-2 mb-0 small"><i class="fas fa-info-circle mr-1"></i>预收超出应收，需退给客人 {{ balance_abs|floatformat:2 }} 元：请添加一条「退款」款项。</div>
+        <div class="alert alert-info py-2 mt-2 mb-0 small"><i class="fas fa-info-circle mr-1"></i>预收超出应收，需退给客人 {{ balance_abs|floatformat:2 }} 元：请添加一条“退款”款项。</div>
         {% endif %}
       </div>
     </div>
@@ -178,7 +178,7 @@
           {% endfor %}
         </div>
         <div class="card-footer d-flex align-items-center">
-          <span class="small text-muted mr-auto">提交后退房时间入库、订单置为已退房、房间转「清洁中」。</span>
+          <span class="small text-muted mr-auto">提交后退房时间入库、订单置为已退房、房间转“清洁中”。</span>
           <a href="{% url 'core:checkin_new' %}" class="btn btn-default btn-sm mr-2">返回入住页</a>
           <button type="submit" class="btn btn-success btn-sm"{% if already_checked_out %} disabled{% else %} data-confirm="确认办理退房结算？提交后订单状态不可回退，房间将转为清洁中。"{% endif %}>
             <i class="fas fa-check mr-1"></i>{% if already_checked_out %}已办理退房{% else %}确认退房并结算{% endif %}
@@ -194,8 +194,8 @@
           <li>应收合计 = 房费（按实际入住晚数的逐日成交价）+ 加收房费 + 增值服务费。</li>
           <li>押金不计营业收入，只抵减差额；差额为 0 才能退房（多退少补，E07）。</li>
           <li>退款（kind=refund）记为负向金额，等同于把钱退给客人。</li>
-          <li>提前退房按实际房晚计费（至少一房晚），剩余房晚随订单转「已退房」自动释放。</li>
-          <li>退房后房间转「清洁中」，清洁完成请到房态看板标记回「正常」。</li>
+          <li>提前退房按实际房晚计费（至少一房晚），剩余房晚随订单转“已退房”自动释放。</li>
+          <li>退房后房间转“清洁中”，清洁完成请到房态看板标记回“正常”。</li>
         </ul>
       </div>
     </div>

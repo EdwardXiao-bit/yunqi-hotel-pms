@@ -87,7 +87,7 @@
           <button type="submit" class="btn btn-success" data-confirm="确认办理散客入住？将同时建客户档案、订单与入住记录。">
             <i class="fas fa-sign-in-alt mr-1"></i>办理散客入住
           </button>
-          <span class="text-muted small ml-2">散客订单来源记为 walk_in，直接置为「入住中」，房费按所选区间逐日价格合计。</span>
+          <span class="text-muted small ml-2">散客订单来源记为 walk_in，直接置为“入住中”，房费按所选区间逐日价格合计。</span>
         </form>
         {% else %}
         <div class="alert alert-warning mb-0">
@@ -105,7 +105,7 @@
       <div class="card-body small text-muted">
         <ol class="mb-0 pl-3">
           <li>先选区间与房型，查询可用房（走 `fn_available_rooms`，排除重叠预订与维修停用区间）。</li>
-          <li>填入住人与押金，提交后同事务写入：客户档案（如无）→ 订单（`source=walk_in`，状态「入住中」）→ 入住记录。</li>
+          <li>填入住人与押金，提交后同事务写入：客户档案（如无）→ 订单（`source=walk_in`，状态“入住中”）→ 入住记录。</li>
           <li>数据库侧仍由排他约束兜底，并发下冲突会返回中文提示。</li>
         </ol>
       </div>

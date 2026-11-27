@@ -13,7 +13,7 @@
 --
 -- 为什么不用 \prompt + ALTER ROLE PASSWORD :'var'：
 --   2026-10-30 实测，那样写在 Windows 控制台里可能拿到空值，导致角色建好但
---   `pg_authid.rolpassword` 为 NULL（Django 连库报「口令认证失败」）。
+--   `pg_authid.rolpassword` 为 NULL（Django 连库报“口令认证失败”）。
 --   \password 由 psql 自己走加密与提示，稳定得多。
 --
 -- 之后在 `.env` 里写：

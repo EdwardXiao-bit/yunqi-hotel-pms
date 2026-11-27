@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 """生成 sql/03_seed.sql（演示库样例数据）。
 
-设计依据：docs/02-数据库设计.md 第 10 节「数据样例规划」。
+设计依据：docs/02-数据库设计.md 第 10 节“数据样例规划”。
 
 为什么用脚本生成而不是手写 SQL：
-- 96 条预订必须保证「同一房间 + 活跃状态」的时间区间互不重叠（EXCLUDE 约束），
+- 96 条预订必须保证“同一房间 + 活跃状态”的时间区间互不重叠（EXCLUDE 约束），
   手写极易撞车；脚本里维护 busy[room_id] 区间表，落库前就做冲突检测。
 - 需要精确的条数口径（30 客户 / 96 预订 / 48 入住 / 96 支付 / 8 服务项目 /
   57 服务明细 / 4 态房态 / 4 条不可售区间），脚本末尾 assert 校验，生成物与文档一致。
@@ -40,7 +40,7 @@ PWD_HASH = (
     "HcsKlErH2WUrLTM1YXRcYuZa+7X80tsbsvSAxL8/C+o="
 )
 
-# 日期锚点：演示时把「今天」当成 2026-12-15
+# 日期锚点：演示时把“今天”当成 2026-12-15
 ANCHOR = date(2026, 12, 15)
 
 SEED = 20261030
@@ -180,7 +180,7 @@ def night_price(room_id: int, night: date) -> Decimal:
 
     与数据库触发器 fn_sync_reservation_prices() 的口径一致（逐日取价），
     因此生成器写进去的 price_per_night / total_amount 与触发器重算的结果相同，
-    不会出现「订单总额」与「入住记录房费」两套数字。
+    不会出现“订单总额”与“入住记录房费”两套数字。
     """
     tname = TYPE_OF_ROOM[room_id]
     for plan_type, start, end, price in RATE_PLANS:
@@ -294,7 +294,7 @@ fill(13, "pending", (date(2026, 12, 20), date(2027, 1, 10)), (1, 4), ACCOUNT_CUS
 fill(14, "confirmed", (date(2026, 12, 18), date(2027, 1, 18)), (1, 4), ACCOUNT_CUSTOMERS)
 
 # --- B4：先取消再重订（同客户、同房间、同区间）---
-# B4 取消后重订用的客户改成 1 号（保证「同客户 + 同房间 + 同区间」的判重样本落在主样本客户上）
+# B4 取消后重订用的客户改成 1 号（保证“同客户 + 同房间 + 同区间”的判重样本落在主样本客户上）
 room_b4 = next(rid for rid in ALL_ROOM_IDS if free(rid, date(2026, 12, 20), date(2026, 12, 22)))
 add(room_b4, date(2026, 12, 20), date(2026, 12, 22), "cancelled", 1, "online",
     "B4 边界用例：客户取消后再下同区间订单")
@@ -446,10 +446,10 @@ assert len(payments) >= 80, f"支付流水应 ≥80 笔（docs/03 §4.3 目标�
 # 6. 房态（4 态）与不可售区间（room_block）
 # =============================================================================
 #
-# 房态只表达「当下」的物理可用性：available 正常 / cleaning 清洁中 /
+# 房态只表达“当下”的物理可用性：available 正常 / cleaning 清洁中 /
 # maintenance 维修中 / disabled 停用。
-# 「已预订」「入住中」不再写进房态字段，由 reservation / check_in_record 推导；
-# 维修与停用的「日期区间」落到 room_block 表，可售房查询与入住率统计按它扣减。
+# “已预订”“入住中”不再写进房态字段，由 reservation / check_in_record 推导；
+# 维修与停用的“日期区间”落到 room_block 表，可售房查询与入住率统计按它扣减。
 
 ADMIN_USER_ID = 1              # app_user 第 1 条是 admin
 HIST_ROOM = ROOM_BY_NO["801"]  # 手工房态轨迹的样本房间，最终保持 available
@@ -473,7 +473,7 @@ def no_stay_overlap(room_id: int, start: date, end: date) -> bool:
     """该房间在 [start, end) 内没有任何预订（不限状态），供 room_block 选房用。
 
     比排他约束更严：连已退房/已取消的历史单也避开，这样无论数据库侧
-    交叉校验触发器按「全部状态」还是「仅活跃状态」判定，都不会被拒绝。
+    交叉校验触发器按“全部状态”还是“仅活跃状态”判定，都不会被拒绝。
     """
     return all(end <= bs or start >= be for bs, be in busy[room_id])
 
@@ -493,7 +493,7 @@ used_block_rooms: set[int] = {HIST_ROOM}
 def pick_block_room(start: date, end: date) -> tuple[int, bool]:
     """挑一间在区间内没有入住史的房间；退化时只要求没有活跃订单。
 
-    返回 (room_id, 是否退化)。退化只影响「历史单是否与维修区间并存」的观感，
+    返回 (room_id, 是否退化)。退化只影响“历史单是否与维修区间并存”的观感，
     不影响约束与统计口径（历史维修区间本来就不该有活跃订单）。
     """
     bases = [rid for rid in ALL_ROOM_IDS if rid not in used_block_rooms]

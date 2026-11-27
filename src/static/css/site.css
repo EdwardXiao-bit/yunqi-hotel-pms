@@ -1,6 +1,6 @@
 /* 云栖酒店 PMS —— 视觉覆盖层
  *
- * 定位：AdminLTE 3.2 的既有结构与类名全部保留，本文件只做「色调 + 卡片质感 + 排版节奏」的覆盖。
+ * 定位：AdminLTE 3.2 的既有结构与类名全部保留，本文件只做“色调 + 卡片质感 + 排版节奏”的覆盖。
  * 依据：docs/08-前端审查.md（app-screen 规则：色给数据不给骨架、浅色侧栏、无阴影静置卡、
  *       徽章浅底深字、数字右对齐等宽、表头轻量、accent 不压在每个按钮上）。
  * 约束：不新增框架、不用 CDN、不改业务类名；动效只动 transform/opacity 且尊重 reduced-motion。
@@ -462,7 +462,7 @@ code {
 
 .main-sidebar .nav-sidebar .btn-link:hover { color: var(--yq-ink) !important; text-decoration: none; }
 
-/* ── 房态看板：卡片内的重复动作按钮降为「安静次级」样式，颜色只留给房态本身 ── */
+/* ── 房态看板：卡片内的重复动作按钮降为“安静次级”样式，颜色只留给房态本身 ── */
 .card .card .card-footer .btn-success,
 .card .card .card-footer .btn-info,
 .card .card .card-footer .btn-warning,
@@ -489,7 +489,7 @@ code {
  *       .sidebar-dark-primary 规则把文字刷成白色，压在浅底上不可见。
  * ════════════════════════════════════════════════════════════════════ */
 
-/* ── 顶栏：墨色锚点（与登录页同一色族），把页面切成「墨顶 / 浅侧 / 灰地」三层 ── */
+/* ── 顶栏：墨色锚点（与登录页同一色族），把页面切成“墨顶 / 浅侧 / 灰地”三层 ── */
 .main-header.navbar,
 .main-header.navbar.navbar-white,
 .main-header.navbar.navbar-light {
@@ -683,9 +683,9 @@ code {
 /* ════════════════════════════════════════════════════════════════════
  * v3（2026-10-31 二轮反馈）：KPI 四种状态的辨识度
  * 起因：剪影统一成低饱和水印后，正常/清洁中/维修中/停用四张卡几乎同色，
- *       看得出「有设计」但分不清状态。做法：给每张卡一条 3px 左侧状态色、
+ *       看得出“有设计”但分不清状态。做法：给每张卡一条 3px 左侧状态色、
  *       标签前一个 6px 色点、剪影按状态换色并提高一档不透明度（18%→24%），
- *       数字仍是墨色 —— 颜色只承担「哪一类」的信息，不抢数值。
+ *       数字仍是墨色 —— 颜色只承担“哪一类”的信息，不抢数值。
  * ════════════════════════════════════════════════════════════════════ */
 
 .small-box.bg-success   { --kpi: #2f7d5d; --kpi-soft: rgba(47, 125, 93, 0.24); }
@@ -720,14 +720,14 @@ code {
   flex: 0 0 auto;
 }
 
-/* 状态徽章沿用同一套语义色，保证「看板卡片—列表徽章—KPI」三处同色 */
+/* 状态徽章沿用同一套语义色，保证“看板卡片—列表徽章—KPI”三处同色 */
 .badge-success { background-color: rgba(47, 125, 93, 0.12) !important; color: #24634a !important; }
 .badge-info    { background-color: rgba(47, 111, 159, 0.12) !important; color: #24536b !important; }
 .badge-warning { background-color: rgba(169, 118, 28, 0.14) !important; color: #8a5a12 !important; }
 .badge-danger  { background-color: rgba(163, 36, 42, 0.12) !important; color: #a3242a !important; }
 .badge-secondary { background-color: rgba(100, 116, 139, 0.14) !important; color: #4b5563 !important; }
 
-/* 表格里的操作按钮不换行：列窄时「删除」会被拆成两行（房型列表、价格方案表实测） */
+/* 表格里的操作按钮不换行：列窄时“删除”会被拆成两行（房型列表、价格方案表实测） */
 .table td .btn,
 .table th .btn,
 .table td .btn-group { white-space: nowrap; }

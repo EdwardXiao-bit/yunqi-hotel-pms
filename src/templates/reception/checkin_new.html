@@ -125,7 +125,7 @@
                        placeholder="例如：加床一张 / 下午两点到店">
               </div>
             </div>
-            <button type="submit" class="btn btn-success" data-confirm="确认办理入住？将写入入住记录并把订单置为「入住中」。">
+            <button type="submit" class="btn btn-success" data-confirm="确认办理入住？将写入入住记录并把订单置为“入住中”。">
               <i class="fas fa-sign-in-alt mr-1"></i>办理入住
             </button>
             <span class="text-muted small ml-2">房费按预订金额 {{ selected.total_amount|floatformat:2 }} 元预记，退房时按实际房晚与增值服务结算。</span>
@@ -189,7 +189,7 @@
       <div class="card-header"><h3 class="card-title">口径说明</h3></div>
       <div class="card-body small text-muted">
         <ul class="mb-0 pl-3">
-          <li>入住写 `check_in_record`，订单状态置为「入住中」，<b>不改房态</b>——占用由订单推导。</li>
+          <li>入住写 `check_in_record`，订单状态置为“入住中”，<b>不改房态</b>——占用由订单推导。</li>
           <li>房间处于清洁中 / 维修中 / 停用时不允许办理入住，需先在看板处理房态。</li>
           <li>押金默认 200.00 元，进入结算时多退少补；押金不计营业收入。</li>
         </ul>

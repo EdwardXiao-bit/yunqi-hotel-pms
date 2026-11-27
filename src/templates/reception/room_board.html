@@ -127,7 +127,7 @@
               </button>
               {% endif %}
               {% if card.can_mark_cleaning %}
-              <button name="action" value="cleaning" class="btn btn-info btn-xs" data-confirm="把房间 {{ card.room.room_no }} 置为「清洁中」？">
+              <button name="action" value="cleaning" class="btn btn-info btn-xs" data-confirm="把房间 {{ card.room.room_no }} 置为“清洁中”？">
                 <i class="fas fa-broom mr-1"></i>置为清洁中
               </button>
               {% endif %}
@@ -186,8 +186,8 @@
   <div class="card-header"><h3 class="card-title"><i class="fas fa-info-circle mr-1"></i>看板口径</h3></div>
   <div class="card-body small text-muted mb-0">
     <ul class="mb-0 pl-3">
-      <li><strong>房态只表达当下物理可用性</strong>：「已预订」「入住中」由订单与入住记录推导，不写进房态字段（数据字典 §4.1）。</li>
-      <li><strong>清洁中不能办理入住</strong>：前台需先在这里点「清洁完成」把房间恢复正常，系统自动记一条房态日志（操作人与时间）。</li>
+      <li><strong>房态只表达当下物理可用性</strong>：“已预订”“入住中”由订单与入住记录推导，不写进房态字段（数据字典 §4.1）。</li>
+      <li><strong>清洁中不能办理入住</strong>：前台需先在这里点“清洁完成”把房间恢复正常，系统自动记一条房态日志（操作人与时间）。</li>
       <li><strong>维修 / 停用必须登记区间</strong>：区间存进 <code>room_block</code>，可用房查询与入住率的分母都会按它扣减；登记时若与有效订单冲突会被拒绝并提示先处理订单。</li>
       <li><strong>结束维修/停用</strong>：把区间截止到当天并把房态恢复正常，历史登记保留可追溯。</li>
     </ul>
