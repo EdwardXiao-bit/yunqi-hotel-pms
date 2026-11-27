@@ -82,8 +82,9 @@ def main():
             ch, num = int(mm.group(1)), int(mm.group(2))
             seen.setdefault(ch, []).append(num)
         for ch, nums in seen.items():
-            if sorted(nums) != list(range(1, len(nums) + 1)):
-                return False, f"{prefix} {ch}-* 编号不连续：{sorted(nums)}"
+            uniq = sorted(set(nums))  # 拆成多张面板的图会重复同一编号
+            if uniq != list(range(1, len(uniq) + 1)):
+                return False, f"{prefix} {ch}-* 编号不连续：{uniq}"
         return True, f"{prefix}编号连续"
 
     ok, msg = seq_ok(figs, "图")

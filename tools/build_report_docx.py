@@ -18,6 +18,7 @@
 from __future__ import annotations
 
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -443,11 +444,40 @@ def build_abstract(doc):
 
 
 # ---------------------------------------------------------------- 章节
+_PANELS_CACHE = {}
+
+
+def figure_panels(path):
+    """图被拆成多张面板时，按 docs/images/report/flow-panels.json 展开。
+
+    JSON 形如 {"fig3-2": {"panels": ["fig3-2a-….png", "fig3-2b-….png"]}}，
+    键取文件名前两段（fig3-2）。没有记录就原样返回单张。
+    """
+    if not _PANELS_CACHE:
+        p = ROOT / "docs/images/report/flow-panels.json"
+        if p.exists():
+            import json
+
+            _PANELS_CACHE.update(json.loads(p.read_text(encoding="utf-8")))
+    name = Path(path).name
+    m = re.match(r"(fig\d+-\d+)", name)
+    if not m or m.group(1) not in _PANELS_CACHE:
+        return [path]
+    base = Path(path).parent
+    panels = _PANELS_CACHE[m.group(1)]["panels"]
+    return [str(base / p) for p in panels]
+
+
 def render_items(doc, items):
     for item in items:
         kind = item[0]
         if kind == "fig":
-            figure(doc, item[3], item[1] + "　" + item[2])
+            panels = figure_panels(item[3])
+            if len(panels) == 1:
+                figure(doc, item[3], item[1] + "　" + item[2])
+            else:
+                for i, panel in enumerate(panels, 1):
+                    figure(doc, panel, f"{item[1]}　{item[2]}（{i}/{len(panels)}）")
         elif kind == "table":
             table(doc, item[1] + "　" + item[2], item[3], item[4],
                   widths=item[5] if len(item) > 5 else None)
