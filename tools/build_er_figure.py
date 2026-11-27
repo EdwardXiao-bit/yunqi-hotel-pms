@@ -245,28 +245,28 @@ def main() -> None:
     # ⑦ 入住记录 → 增值服务明细（B 列内竖向，两卡之间）
     edges.append(([(760, bottom("check_in_record")), (760, boxes["service_order"]["y"])],
                   "1:N", "down"))
-    # ⑧ 预订 → 入住记录：走廊 986（避开逐日价格卡）
-    edges.append(([(right("reservation"), row_y("reservation", "created_at")),
-                   (986, row_y("reservation", "created_at")),
-                   (986, row_y("check_in_record", "reservation_id")),
+    # ⑧ 预订 → 入住记录：走廊 1012（避开逐日价格卡，且在 B 列右缘 996 之外）
+    edges.append(([(right("reservation"), row_y("reservation", "updated_at")),
+                   (1034, row_y("reservation", "updated_at")),
+                   (1034, row_y("check_in_record", "reservation_id")),
                    (right("check_in_record"), row_y("check_in_record", "reservation_id"))],
                   "1:1", "left"))
-    # ⑨ 入住记录 → 支付退款流水：走廊 1012
+    # ⑨ 入住记录 → 支付退款流水：走廊 1032
     edges.append(([(right("check_in_record"), row_y("check_in_record", "id")),
-                   (1012, row_y("check_in_record", "id")),
-                   (1012, row_y("payment", "check_in_record_id")),
+                   (1056, row_y("check_in_record", "id")),
+                   (1056, row_y("payment", "check_in_record_id")),
                    (right("payment"), row_y("payment", "check_in_record_id"))], "1:N", "left"))
     # ⑩ 账号 → 客户（C 列内竖向）
     edges.append(([(1286, bottom("app_user")), (1286, boxes["customer"]["y"])], "1:1", "down"))
-    # ⑪ 客户 → 预订：走廊 1040
+    # ⑪ 客户 → 预订：走廊 1052
     edges.append(([(boxes["customer"]["x"], row_y("customer", "id")),
-                   (1040, row_y("customer", "id")),
-                   (1040, row_y("reservation", "customer_id")),
+                   (1012, row_y("customer", "id")),
+                   (1012, row_y("reservation", "customer_id")),
                    (right("reservation"), row_y("reservation", "customer_id"))], "1:N", "left"))
-    # ⑫ 增值服务项目 → 服务明细：走廊 1064
+    # ⑫ 增值服务项目 → 服务明细：走廊 1072
     edges.append(([(boxes["service_item"]["x"], row_y("service_item", "id")),
-                   (1064, row_y("service_item", "id")),
-                   (1064, row_y("service_order", "service_item_id")),
+                   (1078, row_y("service_item", "id")),
+                   (1078, row_y("service_order", "service_item_id")),
                    (right("service_order"), row_y("service_order", "service_item_id"))], "1:N", "left"))
 
     width = max(right(n) for n in boxes) + 40
