@@ -444,6 +444,8 @@ def build_abstract(doc):
 
 
 # ---------------------------------------------------------------- 章节
+PANEL_CM = 9.5  # 流程面板宽：一页放两张
+
 _PANELS_CACHE = {}
 
 
@@ -477,7 +479,8 @@ def render_items(doc, items):
                 figure(doc, item[3], item[1] + "　" + item[2])
             else:
                 for i, panel in enumerate(panels, 1):
-                    figure(doc, panel, f"{item[1]}　{item[2]}（{i}/{len(panels)}）")
+                    figure(doc, panel, f"{item[1]}　{item[2]}（{i}/{len(panels)}）",
+                           width_cm=PANEL_CM)
         elif kind == "table":
             table(doc, item[1] + "　" + item[2], item[3], item[4],
                   widths=item[5] if len(item) > 5 else None)
