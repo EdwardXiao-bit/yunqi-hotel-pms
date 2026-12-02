@@ -446,6 +446,27 @@ def build_abstract(doc):
 # ---------------------------------------------------------------- 章节
 PANEL_CM = 9.5  # 流程面板宽：一页放两张
 
+GROUP_CM = 23.2      # 整组面板（含图题）目标总高；A4 版心 24.6 cm，留一点余量
+CAPTION_CM = 0.62      # 每条图题占高
+
+
+def panel_aspect(path):
+    """面板图的长宽比（高 / 宽）。"""
+    from PIL import Image
+
+    with Image.open(ROOT / path) as im:
+        w, h = im.size
+    return h / w
+
+
+def panel_group_width(panels, target_cm=GROUP_CM, cap_cm=CAPTION_CM, cap_w=PANEL_CM):
+    """让整组面板 + 图题落在一页内所需的面板宽度（cm）。"""
+    n = len(panels)
+    total = sum(panel_aspect(x) for x in panels)
+    return min(cap_w, max(6.0, (target_cm - cap_cm * n) / total))
+
+
+
 _PANELS_CACHE = {}
 
 
@@ -476,8 +497,22 @@ def render_items(doc, items):
         if kind == "fig":
             panels = figure_panels(item[3])
             if len(panels) == 1:
-                figure(doc, item[3], item[1] + "　" + item[2])
+                # 流程图/状态图排 9.5 cm 宽（一页两张），其余插图按版心铺满
+                name = Path(item[3]).name
+                narrow = name.startswith("fig3-") and name != "fig3-1-er.png"
+                figure(doc, item[3], item[1] + "　" + item[2],
+                       width_cm=PANEL_CM if narrow else CONTENT_CM)
+            elif len(panels) == 2:
+                # 两张的图：整组一页；宽度按整组总高反算，图题也 keepNext 卡住
+                w = panel_group_width(panels)
+                for i, panel in enumerate(panels, 1):
+                    figure(doc, panel, f"{item[1]}　{item[2]}（{i}/{len(panels)}）",
+                           width_cm=w)
+                    if i < len(panels):
+                        doc.paragraphs[-1].paragraph_format.keep_with_next = True
             else:
+                # 三张及以上的图：从页顶起排，前一页放两张，余下的接正文
+                doc.add_page_break()
                 for i, panel in enumerate(panels, 1):
                     figure(doc, panel, f"{item[1]}　{item[2]}（{i}/{len(panels)}）",
                            width_cm=PANEL_CM)
