@@ -587,6 +587,15 @@ code {
   border-radius: 4px;
 }
 
+/* AdminLTE 给 .nav-link 留了 3.6rem 的定宽（收起态用），展开时配合外边距
+   会让 li 比 ul 宽出十几像素，横向溢出就藏在这里。展开态统一按容器宽度排。 */
+.main-sidebar .nav-sidebar { width: 100%; }
+.main-sidebar .nav-sidebar > .nav-item { width: 100%; }
+.main-sidebar .nav-sidebar .nav-link {
+  width: auto;
+  box-sizing: border-box;
+}
+
 /* 退出登录用 <form><button class="nav-link btn w-100"> 包着，宽度按 100% 算再加
    6px 外边距，正好溢出 12px；这里让它按内容区宽度算，不再撑出横向滚动条。 */
 .main-sidebar .nav-sidebar form { margin: 0; }
