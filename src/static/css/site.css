@@ -570,6 +570,17 @@ code {
 /* 侧栏滚动：只允许纵向滚动。AdminLTE 在 layout-fixed 下把 .sidebar 的
    overflow-y 设为 initial，而导航项自身的 margin/padding 又让内容宽出 12px，
    于是浏览器补出一条没用的横向滚动条、还把最下面的「退出登录」挤出可视区。 */
+/* .main-sidebar 自身只设了 overflow-y: hidden，按规范另一轴会算成 auto，
+   于是 aside 也成了滚动容器；里面任何 1px 的余量都会在侧栏底部补出一条
+   横向滚动条。这里把 aside 两个方向都关掉，滚动只留给里面的 .sidebar。 */
+.main-sidebar {
+  overflow: hidden !important;
+}
+.main-sidebar::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
 .layout-fixed .wrapper .main-sidebar .sidebar {
   height: calc(100vh - 3.5rem - 1px);
   overflow-x: hidden;
