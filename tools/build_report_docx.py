@@ -497,11 +497,8 @@ def render_items(doc, items):
         if kind == "fig":
             panels = figure_panels(item[3])
             if len(panels) == 1:
-                # 流程图/状态图排 9.5 cm 宽（一页两张），其余插图按版心铺满
-                name = Path(item[3]).name
-                narrow = name.startswith("fig3-") and name != "fig3-1-er.png"
-                figure(doc, item[3], item[1] + "　" + item[2],
-                       width_cm=PANEL_CM if narrow else CONTENT_CM)
+                # 所有插图（含流程图、状态图）按版心 14.4 cm 铺满：流程图字号约 9.8 pt
+                figure(doc, item[3], item[1] + "　" + item[2], width_cm=CONTENT_CM)
             elif len(panels) == 2:
                 # 两张的图：整组一页；宽度按整组总高反算，图题也 keepNext 卡住
                 w = panel_group_width(panels)

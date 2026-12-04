@@ -567,6 +567,39 @@ code {
 .main-sidebar .nav-sidebar .btn-link { color: var(--yq-ink-soft) !important; }
 .main-sidebar .nav-sidebar .btn-link:hover { color: var(--yq-danger) !important; }
 
+/* 侧栏滚动：只允许纵向滚动。AdminLTE 在 layout-fixed 下把 .sidebar 的
+   overflow-y 设为 initial，而导航项自身的 margin/padding 又让内容宽出 12px，
+   于是浏览器补出一条没用的横向滚动条、还把最下面的「退出登录」挤出可视区。 */
+.layout-fixed .wrapper .main-sidebar .sidebar {
+  height: calc(100vh - 3.5rem - 1px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-bottom: 1rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(23, 65, 79, 0.28) transparent;
+}
+.layout-fixed .wrapper .main-sidebar .sidebar::-webkit-scrollbar {
+  width: 8px;
+  height: 0;
+}
+.layout-fixed .wrapper .main-sidebar .sidebar::-webkit-scrollbar-thumb {
+  background-color: rgba(23, 65, 79, 0.28);
+  border-radius: 4px;
+}
+
+/* 退出登录用 <form><button class="nav-link btn w-100"> 包着，宽度按 100% 算再加
+   6px 外边距，正好溢出 12px；这里让它按内容区宽度算，不再撑出横向滚动条。 */
+.main-sidebar .nav-sidebar form { margin: 0; }
+.main-sidebar .nav-sidebar form .nav-link.btn {
+  display: flex;
+  align-items: center;
+  width: calc(100% - 12px);
+  box-sizing: border-box;
+  border: 0;
+  background: transparent;
+}
+.main-sidebar .nav-sidebar form .nav-link.btn p { margin: 0; }
+
 /* ── 内容页头：金色短竖条 + 呼吸留白 ── */
 .content-header h1::before {
   content: "";
