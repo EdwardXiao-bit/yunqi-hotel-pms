@@ -5,7 +5,7 @@
 
 {% block content %}
 <div class="row">
-  <div class="col-lg-6">
+  <div class="col-lg-5">
     <div class="card card-primary card-outline">
       <div class="card-header">
         <h3 class="card-title"><i class="fas fa-sign-in-alt mr-1"></i>按预订办理入住</h3>
@@ -18,7 +18,7 @@
       <div class="card-body pb-2">
         <form method="get" action="{% url 'core:checkin_new' %}" class="form-inline">
           <input type="text" class="form-control form-control-sm mr-2 mb-1 col-sm-5"
-                 name="q" value="{{ keyword }}" placeholder="预订号 / 手机号 / 姓名 / 房号" aria-label="检索关键字">
+                 name="q" value="{{ keyword }}" placeholder="预订号 / 手机号 / 姓名" aria-label="检索关键字">
           <button type="submit" class="btn btn-sm btn-primary mr-1 mb-1">
             <i class="fas fa-search mr-1"></i>检索
           </button>
@@ -42,7 +42,7 @@
               <td>{{ r.customer.name }}<br><span class="text-muted small text-monospace">{{ r.customer.phone }}</span></td>
               <td>{{ r.room.room_no }} <span class="text-muted small">{{ r.room.room_type.name }}</span></td>
               <td>{{ r.check_in_date|date:'m-d' }}</td>
-              <td>{{ r.check_out_date|date:'m-d' }}</td>
+              <td class="text-nowrap">{{ r.check_out_date|date:'m-d' }}</td>
               <td>
                 {% if r.status == 'pending' %}<span class="badge badge-warning">待确认</span>
                 {% elif r.status == 'confirmed' %}<span class="badge badge-info">已确认</span>
@@ -136,7 +136,7 @@
     {% endif %}
   </div>
 
-  <div class="col-lg-6">
+  <div class="col-lg-7">
     <div class="card card-outline card-info">
       <div class="card-header">
         <h3 class="card-title"><i class="fas fa-bed mr-1"></i>在住客人（{{ in_house|length }}）</h3>
@@ -149,7 +149,7 @@
           <tbody>
             {% for r in in_house %}
             <tr>
-              <td>{{ r.room.room_no }}<br><span class="text-muted small">{{ r.room.room_type.name }}</span></td>
+              <td class="text-nowrap">{{ r.room.room_no }}<br><span class="text-muted small">{{ r.room.room_type.name }}</span></td>
               <td>{{ r.customer.name }}<br><span class="text-muted small text-monospace text-nowrap">{{ r.reservation_no }}</span></td>
               <td>{{ r.check_out_date|date:'m-d' }}</td>
               <td>
@@ -182,17 +182,6 @@
       </div>
       <div class="card-footer small text-muted">
         续住会先检查新增区间是否与其它预订或维修/停用区间冲突，冲突时给出中文原因并拒绝。
-      </div>
-    </div>
-
-    <div class="card card-outline card-secondary">
-      <div class="card-header"><h3 class="card-title">口径说明</h3></div>
-      <div class="card-body small text-muted">
-        <ul class="mb-0 pl-3">
-          <li>入住写 `check_in_record`，订单状态置为“入住中”，<b>不改房态</b>——占用由订单推导。</li>
-          <li>房间处于清洁中 / 维修中 / 停用时不允许办理入住，需先在看板处理房态。</li>
-          <li>押金默认 200.00 元，进入结算时多退少补；押金不计营业收入。</li>
-        </ul>
       </div>
     </div>
   </div>
